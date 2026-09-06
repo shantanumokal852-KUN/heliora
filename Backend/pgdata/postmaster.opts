@@ -1,0 +1,1 @@
+C:/Program Files/PostgreSQL/18/bin/postgres.exe "-D" "d:\Heliora\Backend\pgdata" "-p" "5432"
