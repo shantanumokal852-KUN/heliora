@@ -2,7 +2,8 @@ package com.solarsaas.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.geom.Geometry;
+
 import java.util.UUID;
 
 @Entity
@@ -23,6 +24,6 @@ public class ProjectBoundary {
     @Column(name = "usable_area_sqm", nullable = false)
     private Double usableAreaSqm;
 
-    @Column(name = "boundary_geom", columnDefinition = "geometry(Polygon,4326)", nullable = false)
-    private Polygon boundaryGeom;
+    @Column(name = "boundary_geom", columnDefinition = "geometry(Geometry,4326)", nullable = false)
+    private Geometry boundaryGeom;
 }
