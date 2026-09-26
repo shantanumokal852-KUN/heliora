@@ -63,7 +63,7 @@ export const Projects: React.FC = () => {
         name: formData.name,
         location: formData.location || undefined,
         description: formData.description || undefined,
-        targetCapacityMw: parseFloat(formData.targetCapacityMw) || 0,
+        targetCapacityMw: Number(formData.targetCapacityMw),
       };
 
       const newProject = await createProject(payload);
@@ -71,6 +71,7 @@ export const Projects: React.FC = () => {
       setFormData({ name: '', location: '', targetCapacityMw: '', description: '' });
       navigate(`/projects/${newProject.id}`);
     } catch (err: any) {
+      console.error('Failed to create project error details:', err?.response?.data || err?.response?.status || err);
       setModalError(err.response?.data?.message || 'Failed to create project.');
     } finally {
       setIsSubmitting(false);

@@ -40,14 +40,16 @@ public class BoundaryService {
         }
 
         if (!geometry.isValid()) {
-            throw new IllegalArgumentException("Invalid spatial boundary geometry (self-intersecting or non-simple topology).");
+            throw new IllegalArgumentException(
+                    "Invalid spatial boundary geometry (self-intersecting or non-simple topology).");
         }
 
         Double calculatedArea = null;
         try {
             calculatedArea = projectBoundaryRepository.calculateAreaFromGeoJson(geoJson);
         } catch (Exception e) {
-            // Fallback area estimation if native PostGIS query is not available in environment
+            // Fallback area estimation if native PostGIS query is not available in
+            // environment
             calculatedArea = calculateGeodeticAreaSqm(geometry);
         }
 
@@ -68,9 +70,11 @@ public class BoundaryService {
     }
 
     public double calculateGeodeticAreaSqm(Geometry geom) {
-        if (geom == null) return 0.0;
+        if (geom == null)
+            return 0.0;
         Coordinate[] coords = geom.getCoordinates();
-        if (coords == null || coords.length < 3) return 0.0;
+        if (coords == null || coords.length < 3)
+            return 0.0;
 
         double avgLatRad = Math.toRadians(geom.getCentroid().getY());
         double metersPerDegreeLat = 111132.92 - 559.82 * Math.cos(2 * avgLatRad) + 1.175 * Math.cos(4 * avgLatRad);

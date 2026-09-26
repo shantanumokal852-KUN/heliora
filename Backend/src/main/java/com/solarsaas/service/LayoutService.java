@@ -39,7 +39,8 @@ public class LayoutService {
         }
 
         ProjectBoundary boundary = projectBoundaryRepository.findByProjectId(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("Project has no defined spatial boundary. Upload a boundary first."));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Project has no defined spatial boundary. Upload a boundary first."));
 
         if (boundary.getBoundaryGeom() == null) {
             throw new IllegalArgumentException("Project spatial boundary geometry is invalid or empty.");
@@ -67,8 +68,7 @@ public class LayoutService {
                 boundary.getBoundaryGeom(),
                 config,
                 boundary.getUsableAreaSqm() != null ? boundary.getUsableAreaSqm() : 0.0,
-                exclusions
-        );
+                exclusions);
 
         config.setTotalTables(result.getTotalTables());
         config.setTotalModules(result.getTotalModules());
@@ -90,7 +90,8 @@ public class LayoutService {
         }
 
         LayoutConfiguration config = layoutConfigurationRepository.findFirstByProjectIdOrderByCreatedAtDesc(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("No layout configuration generated for project ID: " + projectId));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No layout configuration generated for project ID: " + projectId));
 
         return mapToResponse(config);
     }

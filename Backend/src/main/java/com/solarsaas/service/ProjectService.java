@@ -10,6 +10,9 @@ import com.solarsaas.repository.ProjectBoundaryRepository;
 import com.solarsaas.repository.ProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.io.geojson.GeoJsonWriter;
+import com.solarsaas.model.User;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,19 +28,47 @@ public class ProjectService {
     private final ProjectBoundaryRepository projectBoundaryRepository;
     private final OrganizationRepository organizationRepository;
 
+    private Organization getOrganizationForCreation(UUID orgId) {
+        if (orgId != null) {
+            return organizationRepository.findById(orgId)
+                    .orElseThrow(() -> new IllegalArgumentException("Organization not found with ID: " + orgId));
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() && authentication.getPrincipal() instanceof User user) {
+            if (user.getOrganization() != null) {
+                return user.getOrganization();
+            }
+        }
+
+        throw new IllegalStateException("User authentication session invalid or unauthenticated.");
+    }
+
+    @Transactional
+    public ProjectResponse createProject(CreateProjectRequest req) {
+        return createProject(req, null);
+    }
+
     @Transactional
     public ProjectResponse createProject(CreateProjectRequest req, UUID orgId) {
-        Organization organization = organizationRepository.findById(orgId)
-                .orElseThrow(() -> new IllegalArgumentException("Organization not found with ID: " + orgId));
+        Organization organization = getOrganizationForCreation(orgId);
 
-        String location = (req.getLocation() != null && !req.getLocation().isBlank())
-                ? req.getLocation()
-                : "Unspecified";
+        String location = (req.getLocation() == null || req.getLocation().isBlank())
+                ? "Unspecified"
+                : req.getLocation();
+
+        String description = (req.getDescription() == null)
+                ? ""
+                : req.getDescription();
+
+        Double targetCapacityMw = (req.getTargetCapacityMw() == null)
+                ? 1.0
+                : req.getTargetCapacityMw();
 
         Project project = Project.builder()
                 .name(req.getName())
-                .description(req.getDescription())
-                .targetCapacityMw(req.getTargetCapacityMw())
+                .description(description)
+                .targetCapacityMw(targetCapacityMw)
                 .location(location)
                 .status("DRAFT")
                 .organization(organization)

@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { getProjectById, uploadBoundary, type Project } from '../api/projects';
-import { getActiveLayout, generateLayout, type LayoutResponse, type LayoutParams } from '../api/layouts';
+import { getActiveLayout, generateLayout, exportLayoutDxf, type LayoutResponse, type LayoutParams } from '../api/layouts';
 import { getExclusions, createExclusion, deleteExclusion, type ExclusionZone } from '../api/exclusions';
 import { getYield, type YieldData } from '../api/yield';
 import { LayoutControls } from '../components/layout/LayoutControls';
@@ -29,6 +29,7 @@ import {
   RefreshCw,
   X,
   BarChart2,
+  Download,
 } from 'lucide-react';
 
 // Sub-component to dynamically adjust map bounds when boundary, layout, or exclusion GeoJSON updates
@@ -141,6 +142,9 @@ export const ProjectDetail: React.FC = () => {
   // Layout Generator state
   const [isGeneratingLayout, setIsGeneratingLayout] = useState<boolean>(false);
   const [layoutError, setLayoutError] = useState<string | null>(null);
+
+  // DXF Export state
+  const [isExportingDxf, setIsExportingDxf] = useState<boolean>(false);
 
   // Exclusion Form State
   const [exclusionName, setExclusionName] = useState<string>('Water Body Buffer');
@@ -318,6 +322,20 @@ export const ProjectDetail: React.FC = () => {
       } finally {
         setIsFetchingYield(false);
       }
+    }
+  };
+
+  const handleExportDxf = async () => {
+    if (!id || !project || !activeLayout) return;
+    setIsExportingDxf(true);
+    try {
+      const filename = project.name ? project.name.replace(/[^a-zA-Z0-9_-]/g, '_') : 'project';
+      await exportLayoutDxf(id, filename);
+    } catch (err: any) {
+      console.error('DXF export error:', err);
+      alert(err?.response?.data?.message || 'Failed to export DXF CAD file.');
+    } finally {
+      setIsExportingDxf(false);
     }
   };
 
@@ -567,6 +585,25 @@ export const ProjectDetail: React.FC = () => {
             >
               <BarChart2 className="w-4 h-4 text-emerald-400" />
               <span className="hidden md:inline font-bold">Yield Analytics</span>
+            </button>
+
+            {/* Export DXF Button */}
+            <button
+              onClick={handleExportDxf}
+              disabled={!activeLayout || isExportingDxf}
+              className={`p-2 rounded-lg border text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                !activeLayout
+                  ? 'bg-slate-800/40 border-slate-800 text-slate-500 cursor-not-allowed opacity-50'
+                  : 'bg-gradient-to-r from-cyan-600/20 to-blue-600/20 hover:from-cyan-600/30 hover:to-blue-600/30 border-cyan-500/40 text-cyan-300 cursor-pointer shadow-md shadow-cyan-500/10'
+              }`}
+              title={activeLayout ? 'Export AutoCAD DXF CAD drawing file' : 'Generate layout first'}
+            >
+              {isExportingDxf ? (
+                <div className="w-4 h-4 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 text-cyan-400" />
+              )}
+              <span className="hidden md:inline font-bold">Export DXF</span>
             </button>
           </div>
         </div>

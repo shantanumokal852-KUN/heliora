@@ -9,7 +9,7 @@ const axiosClient = axios.create({
 
 axiosClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('heliora_token');
+    const token = localStorage.getItem('heliora_token') || localStorage.getItem('token');
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -21,11 +21,13 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
       localStorage.removeItem('heliora_token');
       localStorage.removeItem('heliora_user');
+      localStorage.removeItem('token');
       if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+        const message = encodeURIComponent('Session expired, please log in again.');
+        window.location.href = `/login?message=${message}`;
       }
     }
     return Promise.reject(error);

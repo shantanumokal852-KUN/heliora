@@ -17,3 +17,6 @@ Thumbs.db
 # Environment Keys
 .env
 *.local
+
+Backend/target/
+Backend/.mvn/wrapper/maven-wrapper.jar
